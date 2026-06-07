@@ -2,6 +2,7 @@ import { RATES } from "../data/rates";
 import { CASHBACK_RATE, INSURANCE_MIN, INSURANCE_MAX } from "../types";
 import type { Band, DownPayment, Car } from "../types";
 
+// Maps an integer term in years (1..10) to its rate band; values > 10 fall through to "8-10".
 export function bandFor(years: number): Band {
   if (years <= 2) return "1-2";
   if (years <= 5) return "3-5";
@@ -26,7 +27,7 @@ export interface LoanResult {
 }
 
 export function computeLoan(car: Car): LoanResult | null {
-  if (!(car.price > 0)) return null;
+  if (car.price <= 0) return null;
   const rate = lookupRate(car.downPayment, car.years, car.insurance);
   const loan = car.price * (1 - car.downPayment / 100);
   const profit = loan * (rate / 100) * car.years;
@@ -39,6 +40,11 @@ export function computeLoan(car: Car): LoanResult | null {
     total,
     monthly,
     cashback: loan * CASHBACK_RATE,
-    insurancePerYear: { min: Math.round(car.price * INSURANCE_MIN), max: Math.round(car.price * INSURANCE_MAX) },
+    // Insurance ranges are shown as whole EGP; other money fields stay as raw
+    // floats for the UI's formatter to round at display time.
+    insurancePerYear: {
+      min: Math.round(car.price * INSURANCE_MIN),
+      max: Math.round(car.price * INSURANCE_MAX),
+    },
   };
 }

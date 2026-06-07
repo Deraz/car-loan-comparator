@@ -31,7 +31,12 @@ describe("lookupRate", () => {
 });
 
 const baseCar: Car = {
-  id: "x", name: "Test", price: 1_500_000, downPayment: 40, years: 4, insurance: false,
+  id: "x",
+  name: "Test",
+  price: 1_500_000,
+  downPayment: 40,
+  years: 4,
+  insurance: false,
 };
 
 describe("computeLoan", () => {
