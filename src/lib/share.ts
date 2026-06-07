@@ -1,4 +1,5 @@
 import type { Car } from "../types";
+import { sanitizeCars } from "./cars";
 
 // base64url of UTF-8 JSON
 export function encodeCars(cars: Car[]): string {
@@ -13,7 +14,8 @@ export function decodeCars(value: string): Car[] | null {
     const b64 = value.replace(/-/g, "+").replace(/_/g, "/");
     const json = decodeURIComponent(escape(atob(b64)));
     const parsed = JSON.parse(json);
-    return Array.isArray(parsed) ? (parsed as Car[]) : null;
+    const cars = sanitizeCars(parsed);
+    return cars.length ? cars : null;
   } catch {
     return null;
   }

@@ -1,4 +1,5 @@
 import type { Car } from "../types";
+import { sanitizeCars } from "./cars";
 
 const KEY = "car-loan-comparator:cars:v1";
 
@@ -7,7 +8,8 @@ export function loadCars(): Car[] | null {
     const raw = localStorage.getItem(KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as Car[]) : null;
+    const cars = sanitizeCars(parsed);
+    return cars.length ? cars : null;
   } catch {
     return null;
   }

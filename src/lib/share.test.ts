@@ -19,3 +19,22 @@ describe("share encoding", () => {
     expect(decodeCars("")).toBeNull();
   });
 });
+
+describe("decodeCars hardening", () => {
+  it("drops malformed elements from an otherwise valid payload", () => {
+    // build a base64url payload by hand using the same scheme as encodeCars
+    const bad = [{ id: "a", name: "ok", price: 1000, downPayment: 40, years: 4, insurance: false },
+                 { id: "b", name: "bad", price: 1000, downPayment: 99, years: 4, insurance: false }];
+    const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(bad))))
+      .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    const out = decodeCars(b64)!;
+    expect(out).toHaveLength(1);
+    expect(out[0].id).toBe("a");
+  });
+
+  it("returns null when the payload has no valid cars", () => {
+    const b64 = btoa(unescape(encodeURIComponent(JSON.stringify([{ downPayment: 99 }]))))
+      .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    expect(decodeCars(b64)).toBeNull();
+  });
+});

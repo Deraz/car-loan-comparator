@@ -22,4 +22,13 @@ describe("storage", () => {
     localStorage.setItem("car-loan-comparator:cars:v1", "not json");
     expect(loadCars()).toBeNull();
   });
+
+  it("drops malformed elements when loading", () => {
+    localStorage.setItem(
+      "car-loan-comparator:cars:v1",
+      JSON.stringify([{ id: "a", name: "ok", price: 1000, downPayment: 40, years: 4, insurance: false },
+                      { id: "b", name: "bad", price: 1000, downPayment: 99, years: 4, insurance: false }]),
+    );
+    expect(loadCars()).toHaveLength(1);
+  });
 });

@@ -40,4 +40,10 @@ describe("App", () => {
     expect(JSON.parse(localStorage.getItem("car-loan-comparator:cars:v1")!)).toEqual(shared);
     expect(window.location.search).toBe("");
   });
+
+  it("falls back to seeded cars when the share URL is garbage (no crash)", () => {
+    window.history.replaceState({}, "", "/?c=not-valid-base64!!!");
+    render(<App />);
+    expect(screen.getAllByLabelText(/price/i)).toHaveLength(2);
+  });
 });
