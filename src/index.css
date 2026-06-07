@@ -1,3 +1,14 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@media print {
+  /* Hide interactive controls; keep the comparison readable on paper. */
+  button,
+  input[type="range"] {
+    display: none !important;
+  }
+  body {
+    background: white;
+  }
+}
