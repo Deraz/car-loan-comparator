@@ -47,7 +47,10 @@ describe("computeLoan", () => {
     expect(r.profit).toBeCloseTo(484_560, 2);
     expect(r.total).toBeCloseTo(1_384_560, 2);
     expect(r.monthly).toBeCloseTo(28_845, 2);
-    expect(r.cashback).toBe(45_000);
+    expect(r.downPaymentValue).toBe(600_000);
+    expect(r.cashbacks.default).toBeCloseTo(45_000, 2);
+    expect(r.cashbacks.agc).toBeCloseTo(72_000, 2);
+    expect(r.cashbacks.xtreme).toBeCloseTo(63_000, 2);
     expect(r.insurancePerYear.min).toBe(27_000);
     expect(r.insurancePerYear.max).toBe(36_000);
   });

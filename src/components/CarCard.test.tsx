@@ -54,7 +54,7 @@ describe("CarCard", () => {
   it("shows a validation message and no results block for non-positive price", () => {
     render(<CarCard car={{ ...car, price: 0 }} isBest={false} onChange={() => {}} onRemove={() => {}} />);
     expect(screen.getByText(/enter a price/i)).toBeInTheDocument();
-    expect(screen.queryByText(/total paid/i)).toBeNull();
+    expect(screen.queryByText(/cashback/i)).toBeNull();
   });
 
   it("renders a best-deal badge when isBest is true", () => {

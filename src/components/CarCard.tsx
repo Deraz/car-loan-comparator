@@ -108,10 +108,14 @@ export function CarCard({ car, isBest, onChange, onRemove }: Props) {
           <dd className="text-right font-medium">{formatPercent(result.rate)}</dd>
           <dt className="text-slate-500">Monthly</dt>
           <dd className="text-right text-lg font-bold text-slate-900">{formatEGP(result.monthly)}</dd>
-          <dt className="text-slate-500">Total paid</dt>
-          <dd className="text-right">{formatEGP(result.total)}</dd>
-          <dt className="text-slate-500">Cashback (5%)</dt>
-          <dd className="text-right text-emerald-600">+{formatEGP(result.cashback)}</dd>
+          <dt className="text-slate-500">Down payment</dt>
+          <dd className="text-right">{formatEGP(result.downPaymentValue)}</dd>
+          <dt className="text-slate-500">Cashback (Default 5%)</dt>
+          <dd className="text-right text-emerald-600">+{formatEGP(result.cashbacks.default)}</dd>
+          <dt className="text-slate-500">Cashback AGC (8%)</dt>
+          <dd className="text-right text-emerald-600">+{formatEGP(result.cashbacks.agc)}</dd>
+          <dt className="text-slate-500">Cashback Xtreme (7%)</dt>
+          <dd className="text-right text-emerald-600">+{formatEGP(result.cashbacks.xtreme)}</dd>
           <dt className="text-slate-500">Insurance / yr</dt>
           <dd className="text-right text-slate-600">
             {formatRange(result.insurancePerYear.min, result.insurancePerYear.max)}
