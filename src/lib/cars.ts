@@ -1,4 +1,5 @@
 import type { Car, DownPayment } from "../types";
+import { computeLoan } from "./calc";
 
 export function makeCar(): Car {
   return {
@@ -28,4 +29,17 @@ export function updateCar(cars: Car[], id: string, patch: Partial<Car>): Car[] {
 
 export function removeCar(cars: Car[], id: string): Car[] {
   return cars.filter((c) => c.id !== id);
+}
+
+export function bestDealId(cars: Car[]): string | null {
+  let bestId: string | null = null;
+  let bestMonthly = Infinity;
+  for (const car of cars) {
+    const r = computeLoan(car);
+    if (r && r.monthly < bestMonthly) {
+      bestMonthly = r.monthly;
+      bestId = car.id;
+    }
+  }
+  return bestId;
 }
