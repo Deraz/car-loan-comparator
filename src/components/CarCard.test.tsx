@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
+import { useState } from "react";
 import userEvent from "@testing-library/user-event";
 import { CarCard } from "./CarCard";
 import type { Car } from "../types";
@@ -21,11 +22,33 @@ describe("CarCard", () => {
 
   it("calls onChange when price changes", async () => {
     const onChange = vi.fn();
-    render(<CarCard car={car} isBest={false} onChange={onChange} onRemove={() => {}} />);
+    // Use a stateful wrapper so the controlled input actually reflects updates;
+    // without it the input re-renders to the original value after every keystroke
+    // and the last call ends up with '1500000' + last-typed-char instead of the
+    // full typed value.
+    function Wrapper() {
+      const [c, setC] = useState(car);
+      return (
+        <CarCard
+          car={c}
+          isBest={false}
+          onChange={(patch) => { setC((prev) => ({ ...prev, ...patch })); onChange(patch); }}
+          onRemove={() => {}}
+        />
+      );
+    }
+    render(<Wrapper />);
     const input = screen.getByLabelText(/price/i);
     await userEvent.clear(input);
     await userEvent.type(input, "2000000");
-    expect(onChange).toHaveBeenCalled();
+    expect(onChange).toHaveBeenLastCalledWith({ price: 2000000 });
+  });
+
+  it("calls onRemove when the remove button is clicked", async () => {
+    const onRemove = vi.fn();
+    render(<CarCard car={car} isBest={false} onChange={() => {}} onRemove={onRemove} />);
+    await userEvent.click(screen.getByRole("button", { name: /remove car/i }));
+    expect(onRemove).toHaveBeenCalledOnce();
   });
 
   it("shows a validation message and no results block for non-positive price", () => {

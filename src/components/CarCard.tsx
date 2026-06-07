@@ -14,6 +14,7 @@ interface Props {
 export function CarCard({ car, isBest, onChange, onRemove }: Props) {
   const result = computeLoan(car);
   const insuranceOk = isInsuranceAvailable(car.downPayment);
+  const inputCls = "mt-1 w-full rounded-lg border border-slate-300 px-3 py-2";
 
   return (
     <div
@@ -37,7 +38,7 @@ export function CarCard({ car, isBest, onChange, onRemove }: Props) {
       <label className="text-sm font-medium text-slate-600">
         Name
         <input
-          className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
+          className={inputCls}
           value={car.name}
           placeholder="Car name"
           onChange={(e) => onChange({ name: e.target.value })}
@@ -48,8 +49,8 @@ export function CarCard({ car, isBest, onChange, onRemove }: Props) {
         Price (EGP)
         <input
           type="number"
-          min={0}
-          className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
+          min={1}
+          className={inputCls}
           value={car.price || ""}
           onChange={(e) => onChange({ price: Number(e.target.value) })}
         />
@@ -59,7 +60,7 @@ export function CarCard({ car, isBest, onChange, onRemove }: Props) {
         <label className="flex-1 text-sm font-medium text-slate-600">
           Down payment
           <select
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
+            className={inputCls}
             value={car.downPayment}
             onChange={(e) => onChange({ downPayment: Number(e.target.value) as DownPayment })}
           >
@@ -88,12 +89,15 @@ export function CarCard({ car, isBest, onChange, onRemove }: Props) {
           type="checkbox"
           checked={car.insurance}
           disabled={!insuranceOk}
+          aria-describedby={!insuranceOk ? `insurance-note-${car.id}` : undefined}
           onChange={(e) => onChange({ insurance: e.target.checked })}
         />
         Obligatory insurance
       </label>
       {!insuranceOk && (
-        <p className="-mt-2 text-xs text-amber-600">Not available at 60% down payment</p>
+        <p id={`insurance-note-${car.id}`} className="-mt-2 text-xs text-amber-600">
+          Not available at 60% down payment
+        </p>
       )}
 
       <hr className="border-slate-200" />
