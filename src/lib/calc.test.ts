@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { bandFor, lookupRate } from "./calc";
+import { bandFor, lookupRate, computeLoan } from "./calc";
+import type { Car } from "../types";
 
 describe("bandFor", () => {
   it("maps years to the correct band", () => {
@@ -26,5 +27,33 @@ describe("lookupRate", () => {
   it("falls back to without-insurance rate at 60% (no with-insurance rate)", () => {
     expect(lookupRate(60, 4, true)).toBe(12.19);
     expect(lookupRate(60, 4, false)).toBe(12.19);
+  });
+});
+
+const baseCar: Car = {
+  id: "x", name: "Test", price: 1_500_000, downPayment: 40, years: 4, insurance: false,
+};
+
+describe("computeLoan", () => {
+  it("computes the flat-rate result for a known car", () => {
+    const r = computeLoan(baseCar)!;
+    expect(r.rate).toBe(13.46);
+    expect(r.loan).toBe(900_000);
+    expect(r.profit).toBeCloseTo(484_560, 2);
+    expect(r.total).toBeCloseTo(1_384_560, 2);
+    expect(r.monthly).toBeCloseTo(28_845, 2);
+    expect(r.cashback).toBe(45_000);
+    expect(r.insurancePerYear.min).toBe(27_000);
+    expect(r.insurancePerYear.max).toBe(36_000);
+  });
+
+  it("returns null for non-positive price", () => {
+    expect(computeLoan({ ...baseCar, price: 0 })).toBeNull();
+    expect(computeLoan({ ...baseCar, price: -5 })).toBeNull();
+  });
+
+  it("uses the with-insurance rate when toggled", () => {
+    const r = computeLoan({ ...baseCar, insurance: true })!;
+    expect(r.rate).toBe(12.81);
   });
 });
