@@ -2,6 +2,8 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import App from "./App";
+import { encodeCars } from "./lib/share";
+import type { Car } from "./types";
 
 describe("App", () => {
   beforeEach(() => {
@@ -24,5 +26,18 @@ describe("App", () => {
     render(<App />);
     await userEvent.click(screen.getByRole("button", { name: /add car/i }));
     expect(JSON.parse(localStorage.getItem("car-loan-comparator:cars:v1")!)).toHaveLength(3);
+  });
+
+  it("imports cars from a ?c= share URL, persists them, and strips the param", () => {
+    const shared: Car[] = [
+      { id: "s1", name: "Shared BMW", price: 1_750_000, downPayment: 50, years: 6, insurance: false },
+    ];
+    window.history.replaceState({}, "", `/?c=${encodeCars(shared)}`);
+    render(<App />);
+
+    expect(screen.getAllByLabelText(/price/i)).toHaveLength(1);
+    expect(screen.getByDisplayValue("1750000")).toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem("car-loan-comparator:cars:v1")!)).toEqual(shared);
+    expect(window.location.search).toBe("");
   });
 });

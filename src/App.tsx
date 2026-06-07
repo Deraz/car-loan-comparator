@@ -7,15 +7,10 @@ import { CarCard } from "./components/CarCard";
 import { Toolbar } from "./components/Toolbar";
 
 function initialCars(): Car[] {
-  const params = new URLSearchParams(window.location.search);
-  const shared = params.get("c");
+  const shared = new URLSearchParams(window.location.search).get("c");
   if (shared) {
     const decoded = decodeCars(shared);
-    if (decoded && decoded.length) {
-      saveCars(decoded);
-      window.history.replaceState({}, "", window.location.pathname);
-      return decoded;
-    }
+    if (decoded && decoded.length) return decoded;
   }
   const stored = loadCars();
   if (stored && stored.length) return stored;
@@ -25,6 +20,17 @@ function initialCars(): Car[] {
 export default function App() {
   const [cars, setCars] = useState<Car[]>(initialCars);
   const cardsRef = useRef<HTMLDivElement>(null);
+
+  // If we arrived via a share link, persist the imported cars and strip the
+  // ?c= param so a refresh uses the now-saved copy.
+  useEffect(() => {
+    const shared = new URLSearchParams(window.location.search).get("c");
+    if (shared && decodeCars(shared)?.length) {
+      saveCars(cars);
+      window.history.replaceState({}, "", window.location.pathname);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     saveCars(cars);
