@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { encodeCars, decodeCars } from "./share";
-import type { Car } from "../types";
+import { encodeCars, decodeCars, encodeNotes, decodeNotes } from "./share";
+import type { Car, Note } from "../types";
 
 const cars: Car[] = [
   { id: "a", name: "بي إم دبليو", price: 1_500_000, downPayment: 40, years: 4, insurance: true },
@@ -36,5 +36,23 @@ describe("decodeCars hardening", () => {
     const b64 = btoa(unescape(encodeURIComponent(JSON.stringify([{ downPayment: 99 }]))))
       .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
     expect(decodeCars(b64)).toBeNull();
+  });
+});
+
+describe("notes encoding", () => {
+  const notes: Note[] = [
+    { id: "n1", title: "Budget", description: "Max 1.5M — Arabic: ملاحظة" },
+    { id: "n2", title: "", description: "" },
+  ];
+
+  it("round-trips notes (including unicode) through a URL-safe string", () => {
+    const encoded = encodeNotes(notes);
+    expect(encoded).not.toMatch(/[+/=]/);
+    expect(decodeNotes(encoded)).toEqual(notes);
+  });
+
+  it("returns null for invalid or empty input", () => {
+    expect(decodeNotes("???")).toBeNull();
+    expect(decodeNotes("")).toBeNull();
   });
 });

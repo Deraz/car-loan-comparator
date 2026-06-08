@@ -1,5 +1,5 @@
 import type { Car, DownPayment } from "../types";
-import { DOWN_PAYMENTS } from "../types";
+import { DOWN_PAYMENTS, TERMS } from "../types";
 import { computeLoan } from "../lib/calc";
 import { isInsuranceAvailable } from "../lib/cars";
 import { formatEGP, formatPercent, formatRange } from "../lib/format";
@@ -71,16 +71,18 @@ export function CarCard({ car, isBest, onChange, onRemove }: Props) {
         </label>
 
         <label className="flex-1 text-sm font-medium text-slate-600">
-          Term: {car.years} yr{car.years > 1 ? "s" : ""}
-          <input
-            type="range"
-            min={1}
-            max={10}
-            step={1}
-            className="mt-3 w-full"
+          Term
+          <select
+            className={inputCls}
             value={car.years}
             onChange={(e) => onChange({ years: Number(e.target.value) })}
-          />
+          >
+            {TERMS.map((y) => (
+              <option key={y} value={y}>
+                {y} {y > 1 ? "years" : "year"}
+              </option>
+            ))}
+          </select>
         </label>
       </div>
 

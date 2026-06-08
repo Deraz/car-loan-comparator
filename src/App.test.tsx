@@ -2,8 +2,8 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import App from "./App";
-import { encodeCars } from "./lib/share";
-import type { Car } from "./types";
+import { encodeCars, encodeNotes } from "./lib/share";
+import type { Car, Note } from "./types";
 
 describe("App", () => {
   beforeEach(() => {
@@ -45,5 +45,38 @@ describe("App", () => {
     window.history.replaceState({}, "", "/?c=not-valid-base64!!!");
     render(<App />);
     expect(screen.getAllByLabelText(/price/i)).toHaveLength(2);
+  });
+
+  it("opens the notes drawer and persists an added note", async () => {
+    render(<App />);
+    // drawer starts closed
+    expect(screen.queryByRole("dialog", { name: /notes/i })).toBeNull();
+
+    await userEvent.click(screen.getByRole("button", { name: /notes/i }));
+    expect(screen.getByRole("dialog", { name: /notes/i })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: /add note/i }));
+    await userEvent.type(screen.getByLabelText(/note title/i), "Budget");
+
+    const stored = JSON.parse(localStorage.getItem("car-loan-comparator:notes:v1")!);
+    expect(stored).toHaveLength(1);
+    expect(stored[0].title).toBe("Budget");
+  });
+
+  it("imports both cars and notes from a share URL with ?c= and ?n=", () => {
+    const sharedCars: Car[] = [
+      { id: "s1", name: "Shared", price: 1_000_000, downPayment: 40, years: 4, insurance: false },
+    ];
+    const sharedNotes: Note[] = [{ id: "sn1", title: "Pref", description: "diesel only" }];
+    window.history.replaceState(
+      {},
+      "",
+      `/?c=${encodeCars(sharedCars)}&n=${encodeNotes(sharedNotes)}`,
+    );
+    render(<App />);
+
+    expect(JSON.parse(localStorage.getItem("car-loan-comparator:cars:v1")!)).toEqual(sharedCars);
+    expect(JSON.parse(localStorage.getItem("car-loan-comparator:notes:v1")!)).toEqual(sharedNotes);
+    expect(window.location.search).toBe("");
   });
 });
